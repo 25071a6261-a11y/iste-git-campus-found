@@ -3,7 +3,7 @@ import sampleItems from '../data/sampleItems';
 
 const STORAGE_KEY = 'campus_lost_found_items';
 
-// Get all items and sort by newest submission first
+// Get all items sorted by the date entered by the user
 export function getItems() {
   try {
     const storedItems = localStorage.getItem(STORAGE_KEY);
@@ -21,12 +21,12 @@ export function getItems() {
       }
     }
 
-    // Sort all reports by submission date and time (newest first)
+    // Sort by user-entered date (newest date first)
     return [...items].sort((a, b) => {
-      const aTime = Date.parse(a.createdAt || a.date || '') || 0;
-      const bTime = Date.parse(b.createdAt || b.date || '') || 0;
+      const aDate = Date.parse(a.date || '') || 0;
+      const bDate = Date.parse(b.date || '') || 0;
 
-      return bTime - aTime;
+      return bDate - aDate;
     });
 
   } catch (error) {
@@ -49,7 +49,10 @@ export function saveItem(itemData) {
 
     const updatedItems = [...items, newItem];
 
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedItems));
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(updatedItems)
+    );
 
     return newItem;
   } catch (error) {

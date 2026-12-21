@@ -5,75 +5,86 @@ import SearchBar from '../components/SearchBar';
 import { CATEGORIES } from '../data/sampleItems';
 import { getItems } from '../services/storage';
 
+const CAMPUS_LOCATIONS = [
+  'Library',
+  'Canteen',
+  'Labs',
+  'Auditorium',
+];
+
 function BrowseItems() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedStatus, setSelectedStatus] = useState('All');
+  const [selectedLocation, setSelectedLocation] = useState('All');
 
-  // Retrieve all stored items
   const items = getItems();
 
-  // Filter items based on search, category and status
-  const displayedItems = items.filter((item) => {
-    // Search by name, description or location
-    const query = searchQuery.trim().toLowerCase();
+  const filteredItems = items.filter((item) => {
+    const search = searchQuery.toLowerCase();
 
     const matchesSearch =
-      (item.name || '').toLowerCase().includes(query) ||
-      (item.description || '').toLowerCase().includes(query) ||
-      (item.location || '').toLowerCase().includes(query);
+      item.name?.toLowerCase().includes(search) ||
+      item.description?.toLowerCase().includes(search) ||
+      item.location?.toLowerCase().includes(search);
 
-    // Filter by category
     const matchesCategory =
       selectedCategory === 'All' ||
       item.category === selectedCategory;
 
-    // Filter by Lost or Found status
     const matchesStatus =
       selectedStatus === 'All' ||
-      (item.status || '').toLowerCase() ===
-        selectedStatus.toLowerCase();
+      item.status?.toLowerCase() === selectedStatus.toLowerCase();
 
-    // All three conditions must be satisfied
-    return matchesSearch && matchesCategory && matchesStatus;
+    const matchesLocation =
+      selectedLocation === 'All' ||
+      item.location?.toLowerCase().includes(
+        selectedLocation.toLowerCase()
+      );
+
+    return (
+      matchesSearch &&
+      matchesCategory &&
+      matchesStatus &&
+      matchesLocation
+    );
   });
 
-  // Reset all filters
-  const handleClearFilters = () => {
+  const clearFilters = () => {
     setSearchQuery('');
     setSelectedCategory('All');
     setSelectedStatus('All');
+    setSelectedLocation('All');
   };
+
+  const hasActiveFilters =
+    searchQuery !== '' ||
+    selectedCategory !== 'All' ||
+    selectedStatus !== 'All' ||
+    selectedLocation !== 'All';
 
   return (
     <div className="page-container">
-      <h1>Browse Lost &amp; Found Items</h1>
+      <h1>Browse Items</h1>
 
       <p className="page-subtitle">
-        Search through reported belongings across campus.
+        Search and filter reported lost and found items.
       </p>
 
       <div className="filters-bar">
-
-        {/* Search */}
         <SearchBar
-          value={searchQuery}
-          onChange={setSearchQuery}
+          searchQuery={searchQuery}
+          setSearchQuery={setSearchQuery}
         />
 
-        {/* Category Filter */}
         <div className="filter-control">
-          <label htmlFor="category-select">
-            Category:
-          </label>
-
+          <label htmlFor="category-filter">Category</label>
           <select
-            id="category-select"
+            id="category-filter"
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
           >
             <option value="All">All Categories</option>
-
             {CATEGORIES.map((category) => (
               <option key={category} value={category}>
                 {category}
@@ -82,61 +93,75 @@ function BrowseItems() {
           </select>
         </div>
 
-        {/* Status Filter */}
         <div className="filter-control">
-          <label htmlFor="status-select">
-            Status:
-          </label>
-
+          <label htmlFor="status-filter">Status</label>
           <select
-            id="status-select"
+            id="status-filter"
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}
           >
-            <option value="All">All Items</option>
+            <option value="All">All Statuses</option>
             <option value="lost">Lost</option>
             <option value="found">Found</option>
           </select>
         </div>
 
-        {/* Reset Button */}
-        <button
-          type="button"
-          className="btn-secondary"
-          onClick={handleClearFilters}
-        >
-          Reset
-        </button>
+        {/* Campus Location Filter */}
+        <div className="filter-control">
+          <label htmlFor="location-filter">
+            Campus Location
+          </label>
 
+          <select
+            id="location-filter"
+            value={selectedLocation}
+            onChange={(e) => setSelectedLocation(e.target.value)}
+          >
+            <option value="All">All Locations</option>
+
+            {CAMPUS_LOCATIONS.map((location) => (
+              <option key={location} value={location}>
+                {location}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Clear Filter Button */}
+        {hasActiveFilters && (
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={clearFilters}
+          >
+            Clear Filters
+          </button>
+        )}
       </div>
 
-      {/* Results Count */}
-      <p className="page-subtitle">
-        Showing {displayedItems.length} of {items.length} items.
+      <p className="results-count">
+        Showing {filteredItems.length} of {items.length} items
       </p>
 
-      {/* Display Items or Empty State */}
-      {displayedItems.length > 0 ? (
+      {filteredItems.length > 0 ? (
         <div className="items-grid">
-          {displayedItems.map((item) => (
+          {filteredItems.map((item) => (
             <ItemCard key={item.id} item={item} />
           ))}
         </div>
       ) : (
         <div className="empty-state">
-          <h2>No items found</h2>
-
+          <h3>No items found</h3>
           <p>
-            Sorry, no items match your search or selected filters.
-            Try another keyword or change your filters.
+            Try changing your campus location or other filters.
           </p>
 
           <button
             type="button"
             className="btn-primary"
-            onClick={handleClearFilters}
+            onClick={clearFilters}
           >
-            Clear All Filters
+            Clear Filters
           </button>
         </div>
       )}
